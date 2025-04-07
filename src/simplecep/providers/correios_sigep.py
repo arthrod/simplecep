@@ -3,6 +3,7 @@ from xml.etree import ElementTree
 
 from simplecep.cepaddress import CEPAddress
 from .commons import request, build_cepaddress, clean_cep, CEPProviderUnavailableError
+import defusedxml.ElementTree
 
 
 def correios_sigep_cep_provider(
@@ -48,7 +49,7 @@ def envelope(cep: str) -> bytearray:
 
 def unenvelope(response: str) -> typing.Optional[typing.Dict]:
     try:
-        return_node = ElementTree.fromstring(response).find(".//return")
+        return_node = defusedxml.ElementTree.fromstring(response).find(".//return")
     except ElementTree.ParseError as e:
         raise CEPProviderUnavailableError(e)
     if return_node is not None:
@@ -78,7 +79,7 @@ def is_cep_not_found_error(exc):
 
     error_response = exc.read().decode("latin1")
     try:
-        message = ElementTree.fromstring(error_response).find(".//faultstring")
+        message = defusedxml.ElementTree.fromstring(error_response).find(".//faultstring")
     except ElementTree.ParseError:
         return False
     return message is not None and message.text in (
